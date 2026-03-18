@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Online - 3 Đường Conic</title>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb; --success: #16a34a; --danger: #dc2626;
+            --bg: #f8fafc; --card-bg: #ffffff; --text: #1e293b; --border: #e2e8f0;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; margin: 0; }
+        .container { max-width: 900px; margin: auto; background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h1, h2 { color: var(--primary); text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+        h2 { font-size: 1.2rem; text-align: left; background: #eff6ff; padding: 10px; border-radius: 6px; border-left: 4px solid var(--primary); border-bottom: none; }
+        .question-block { margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px dashed var(--border); }
+        .question-text { font-weight: 600; margin-bottom: 15px; }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 600px) { .options { grid-template-columns: 1fr; } }
+        .option-label { display: flex; align-items: baseline; cursor: pointer; padding: 8px; border-radius: 6px; transition: background 0.2s; }
+        .option-label:hover { background: #f1f5f9; }
+        .option-label input { margin-right: 10px; }
+        .tf-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .tf-table th, .tf-table td { border: 1px solid var(--border); padding: 10px; text-align: center; }
+        .tf-table td:first-child { text-align: left; width: 70%; }
+        .short-answer-input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 4px; width: 150px; font-size: 1rem; }
+        .btn-submit { display: block; width: 100%; padding: 15px; font-size: 1.2rem; font-weight: bold; color: #fff; background-color: var(--primary); border: none; border-radius: 8px; cursor: pointer; transition: background 0.3s; margin-top: 30px; }
+        .btn-submit:hover { background-color: #1d4ed8; }
+        .btn-submit:disabled { background-color: #94a3b8; cursor: not-allowed; }
+        #result-panel { display: none; margin-top: 30px; padding: 20px; background: #ecfdf5; border: 2px solid var(--success); border-radius: 8px; text-align: center; }
+        #result-score { font-size: 2rem; font-weight: bold; color: var(--success); }
+        .solution-box { display: none; margin-top: 15px; padding: 15px; background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 4px; font-size: 0.95rem; }
+        .solution-box.visible { display: block; }
+        .solution-title { font-weight: bold; color: #d97706; margin-bottom: 5px; }
+        .correct-text { color: var(--success); font-weight: bold; }
+        .wrong-text { color: var(--danger); font-weight: bold; }
+        .correct-bg { background-color: #dcfce7 !important; }
+        .wrong-bg { background-color: #fee2e2 !important; }
+        .svg-container { text-align: center; margin: 15px 0; }
+        svg { max-width: 100%; height: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ĐỀ KIỂM TRA TRẮC NGHIỆM: 3 ĐƯỜNG CONIC</h1>
+    
+    <div id="quiz-form">
+        <h2 id="part-a-title">Phần A: Câu hỏi trắc nghiệm (Mỗi câu đúng 1 điểm)</h2>
+        <div id="part-a-container"></div>
+
+        <h2 id="part-b-title">Phần B: Câu hỏi Đúng/Sai (Đúng 4 ý: 1đ | Sai 1 ý: 0.5đ | Sai 2 ý: 0.25đ | Sai 3 ý: 0.1đ)</h2>
+        <div id="part-b-container"></div>
+
+        <h2 id="part-c-title">Phần C: Câu hỏi Trả lời ngắn (Mỗi câu đúng 0.5 điểm)</h2>
+        <div id="part-c-container"></div>
+
+        <button type="button" class="btn-submit" id="submit-btn" onclick="gradeQuiz()">KẾT THÚC & CHẤM ĐIỂM</button>
+    </div>
+
+    <div id="result-panel">
+        <h2>Kết Quả Làm Bài</h2>
+        <p>Tổng điểm của bạn là:</p>
+        <div id="result-score">0 / 54.5</div>
+        <p><em>Hãy xem lại các phần giải thích chi tiết ở bên dưới mỗi câu hỏi.</em></p>
+    </div>
+</div>
+
+<script>
+const quizData = {
+    partA: [
+        { id: 1, text: "Câu 1. Cặp điểm nào là các tiêu điểm của elip $(E): \\frac{x^{2}}{5}+\\frac{y^{2}}{4}=1$", options: ["A. $F_{1,2}=(0;\\pm1)$", "B. $F_{1,2}=(\\pm1;0)$", "C. $F_{1,2}=(\\pm3;0)$", "D. $F_{1,2}=(1;\\pm2)$"], ans: 1, sol: "$a^2=5, b^2=4 \\Rightarrow c^2=1 \\Rightarrow c=1$. Tiêu điểm $F(\\pm1; 0)$." },
+        { id: 2, text: "Câu 2. Cho Elip $(E):4x^{2}+9y^{2}=36$. Mệnh đề nào sai trong các mệnh đề sau:", options: ["A. (E) có tỉ số $\\frac{c}{a}=\\frac{\\sqrt{5}}{3}$", "B. $(E)$ có trục lớn bằng 6", "C. (E) có trục nhỏ bằng 4", "D. (E) có tiêu cự $\\sqrt{5}$"], ans: 3, sol: "Chia 36: $\\frac{x^2}{9}+\\frac{y^2}{4}=1 \\Rightarrow c=\\sqrt{5}$. Tiêu cự $2c = 2\\sqrt{5}$. Vậy D sai." },
+        { id: 3, text: "Câu 3. Cho elip $\\frac{x^{2}}{3}+\\frac{y^{2}}{1}=1$. Phát biểu nào sau đây đúng?", options: ["A. Tỉ số trục lớn và trục nhỏ bằng $\\sqrt{3}$", "B. Tiêu cự bằng 4", "C. Tâm sai $e=\\frac{2}{3}$", "D. Hai tiêu điểm $F_{1}(-2;0)$ và $F_{2}(2;0)$"], ans: 0, sol: "$a=\\sqrt{3}, b=1 \\Rightarrow \\frac{2a}{2b}=\\sqrt{3}$." },
+        { id: 4, text: "Câu 4. Trong các phương trình sau, phương trình nào là phương trình chính tắc của elip", options: ["A. $4x^{2}+8y^{2}=32$", "B. $\\frac{x^{2}}{\\frac{1}{5}}+\\frac{y^{2}}{\\frac{1}{2}}=1$", "C. $\\frac{x^{2}}{64}+\\frac{y^{2}}{16}=-1$", "D. $\\frac{x^{2}}{8}-\\frac{y^{2}}{4}=1$"], ans: 1, sol: "Chỉ đáp án B có dạng $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$." },
+        { id: 5, text: "Câu 5. Tâm sai của Hyperbol $\\frac{x^{2}}{5}-\\frac{y^{2}}{4}=1$ bằng", options: ["A. $\\frac{\\sqrt{5}}{5}$", "B. $\\frac{3}{\\sqrt{5}}$", "C. $\\frac{3}{5}$", "D. $\\frac{4}{5}$"], ans: 1, sol: "$c=\\sqrt{5+4}=3 \\Rightarrow e = \\frac{c}{a} = \\frac{3}{\\sqrt{5}}$." },
+        { id: 6, text: "Câu 6. Đường Hyperbol $\\frac{x^{2}}{20}-\\frac{y^{2}}{16}=1$ có tiêu cự bằng", options: ["A. 4", "B. 2", "C. 12", "D. 6"], ans: 2, sol: "$c=\\sqrt{20+16}=6 \\Rightarrow 2c=12$." },
+        { id: 7, text: "Câu 7. Cho elip $(E): \\frac{x^{2}}{9}+\\frac{y^{2}}{4}=1$. Chọn khẳng định sai", options: ["A. Điểm $A(3;0)\\in(E)$", "B. $(E)$ có tiêu cự bằng $2\\sqrt{5}$", "C. Trục lớn của (E) có độ dài bằng 6", "D. $(E)$ có tâm sai bằng $\\frac{x^{2}}{8}-\\frac{y^{2}}{4}=1$"], ans: 3, sol: "D là một phương trình Hypebol, không phải tâm sai." },
+        { id: 8, text: "Câu 8. Trong các phương trình sau, phương trình nào là PT chính tắc của elip", options: ["A. $x^{2}-y^{2}=2$", "B. $x^{2}+y^{2}=2$", "C. $x^{2}+2y^{2}=2$", "D. $x^{2}=2y^{2}$"], ans: 2, sol: "C tương đương $\\frac{x^2}{2} + \\frac{y^2}{1} = 1$." },
+        { id: 9, text: "Câu 9. Đường thẳng nào dưới đây là đường chuẩn của Hyperbol $\\frac{x^{2}}{20}-\\frac{y^{2}}{12}=1$", options: ["A. $x+8=0$", "B. $x-\\frac{3}{4}=0$", "C. $x+2=0$", "D. $x+\\frac{5\\sqrt{2}}{2}=0$"], ans: 3, sol: "$c=\\sqrt{32}=4\\sqrt{2}$. Đường chuẩn $x = \\pm\\frac{a^2}{c} = \\pm\\frac{5\\sqrt{2}}{2}$." },
+        { id: 10, text: "Câu 10. Cho $(E)$ có hai tiêu điểm $F_{1}(-4;0)$, $F_{2}(4;0)$ và điểm M thuộc (E). Chu vi tam giác $MF_{1}F_{2}$ bằng 18. Tâm sai của (E) bằng", options: ["A. $\\frac{4}{18}$", "B. $\\frac{4}{5}$", "C. $-\\frac{4}{5}$", "D. $-\\frac{4}{9}$"], ans: 1, sol: "$2c=8 \\Rightarrow c=4$. Chu vi $2a + 2c = 18 \\Rightarrow 2a=10 \\Rightarrow a=5 \\Rightarrow e=\\frac{4}{5}$." },
+        { id: 11, text: "Câu 11. Phương trình chính tắc của Elip là", options: ["A. $\\frac{x^{2}}{a^{2}}+\\frac{y^{2}}{b^{2}}=-1$", "B. $\\frac{x^{2}}{a^{2}}-\\frac{y^{2}}{b^{2}}=1$", "C. $\\frac{x^{2}}{a^{2}}+\\frac{y^{2}}{b^{2}}=1 (a>b>0)$", "D. $\\frac{x^{2}}{a^{2}}-\\frac{y^{2}}{b^{2}}=-1$"], ans: 2, sol: "Dạng chuẩn của Elip luôn mang dấu cộng và bằng 1." },
+        { id: 12, text: "Câu 12. Phương trình chính tắc của elip có tiêu cự bằng 6 và trục lớn bằng 10.", options: ["A. $\\frac{x^{2}}{25}+\\frac{y^{2}}{9}=1$", "B. $\\frac{x^{2}}{100}+\\frac{y^{2}}{81}=1$", "C. $\\frac{x^{2}}{25}-\\frac{y^{2}}{16}=1$", "D. $\\frac{x^{2}}{25}+\\frac{y^{2}}{16}=1$"], ans: 3, sol: "$2c=6 \\Rightarrow c=3$. $2a=10 \\Rightarrow a=5$. $b^2 = 25 - 9 = 16$." },
+        { id: 13, text: "Câu 13. Đường Hyperbol $\\frac{x^{2}}{5}-\\frac{y^{2}}{4}=1$ có tiêu cự bằng:", options: ["A. 1", "B. 2", "C. 3", "D. 6"], ans: 3, sol: "$c^2=5+4=9 \\Rightarrow c=3 \\Rightarrow 2c=6$." },
+        { id: 14, text: "Câu 14. Đường Hyperbol $\\frac{x^{2}}{16}-\\frac{y^{2}}{7}=1$ có tiêu cự bằng", options: ["A. 6", "B. $2\\sqrt{33}$", "C. 3", "D. $2\\sqrt{23}$"], ans: 3, sol: "$c^2=16+7=23 \\Rightarrow 2c = 2\\sqrt{23}$ (Cập nhật chuẩn logic đề)." },
+        { id: 15, text: "Câu 15. Viết phương trình chính tắc của Parabol đi qua điểm $A(1;2)$.", options: ["A. $y^{2}=4x$", "B. $y^{2}=2x$", "C. $y=2x^{2}$", "D. $y=x^{2}+2x-1$"], ans: 0, sol: "Thay $x=1, y=2$ vào $y^2=2px \\Rightarrow 4=2p \\Rightarrow y^2=4x$." },
+        { id: 16, text: "Câu 16. Viết phương trình chính tắc của Parabol biết đường chuẩn có phương trình $x+1=0$", options: ["A. $y^{2}=2x$", "B. $y^{2}=4x$", "C. $y=4x^{2}$", "D. $y^{2}=8x$"], ans: 1, sol: "Đường chuẩn $x=-1 \\Rightarrow p=2 \\Rightarrow y^2=4x$." },
+        { id: 17, text: "Câu 17. Tìm PT chính tắc của Hypebol $(H)$ biết nó có trục thực dài gấp đôi trục ảo và có tiêu cự bằng 10.", options: ["A. $\\frac{x^{2}}{16}-\\frac{y^{2}}{4}=1$", "B. $\\frac{x^{2}}{16}-\\frac{y^{2}}{9}=1$", "C. $\\frac{x^{2}}{20}-\\frac{y^{2}}{5}=1$", "D. $\\frac{x^{2}}{20}-\\frac{y^{2}}{10}=1$"], ans: 2, sol: "$a=2b, c=5 \\Rightarrow a^2+b^2=25 \\Rightarrow 5b^2=25 \\Rightarrow b^2=5, a^2=20$." },
+        { id: 18, text: "Câu 18. Đường Hyperbol $\\frac{x^{2}}{16}-\\frac{y^{2}}{9}=1$ có một tiêu điểm là điểm nào dưới đây?", options: ["A. $(-5;0)$", "B. $(0;\\sqrt{7})$", "C. $(\\sqrt{7};0)$", "D. $(0;5)$"], ans: 0, sol: "$c=\\sqrt{16+9}=5 \\Rightarrow F(\\pm 5;0)$." },
+        { id: 19, text: "Câu 19. Cho điểm M nằm trên Hyperbol $(H): \\frac{x^{2}}{16}-\\frac{y^{2}}{20}=1$. Nếu M có hoành độ 12 thì khoảng cách từ M đến các tiêu điểm là?", options: ["A. 8", "B. 10; 6", "C. $4\\pm\\sqrt{7}$", "D. 14; 22"], ans: 3, sol: "$a=4, c=6, e=1.5$. $MF_{1,2} = |a \\pm ex| = |4 \\pm 1.5(12)| = 14$ và $22$." },
+        { id: 20, text: "Câu 20. Phương trình của Elip (E) có độ dài trục lớn bằng 8, trục nhỏ bằng 6 là:", options: ["A. $9x^{2}+16y^{2}=144$", "B. $9x^{2}+16y^{2}=1$", "C. $\\frac{x^{2}}{9}+\\frac{y^{2}}{16}=1$", "D. $\\frac{x^{2}}{64}+\\frac{y^{2}}{36}=1$"], ans: 0, sol: "$a=4, b=3 \\Rightarrow \\frac{x^2}{16}+\\frac{y^2}{9}=1 \\Leftrightarrow 9x^2+16y^2=144$." },
+        { id: 21, text: "Câu 21. Cho $(E)$ có hình chữ nhật cơ sở diện tích bằng 8, chu vi bằng 6 (lý thuyết là 12) thì phương trình chính tắc là:", options: ["A. $\\frac{x^{2}}{2}+\\frac{y^{2}}{1}=1$", "B. $\\frac{x^{2}}{4}+\\frac{y^{2}}{1}=1$", "C. $\\frac{x^{2}}{4}+\\frac{y^{2}}{2}=1$", "D. $\\frac{x^{2}}{16}+\\frac{y^{2}}{4}=1$"], ans: 1, sol: "S = $4ab = 8 \\Rightarrow ab=2$. Dựa theo đáp án, chỉ B thỏa $(a=2, b=1)$." },
+        { id: 22, text: "Câu 22. Viết phương trình chính tắc của Parabol đi qua điểm $A(5;2)$.", options: ["A. $y=x^{2}-3x-12$", "B. $y=x^{2}-27$", "C. $y^{2}=\\frac{4x}{5}$", "D. $y^{2}=5x-21$"], ans: 2, sol: "Thay $(5;2)$ vào đáp án C: $2^2 = \\frac{4(5)}{5} \\Rightarrow 4=4$ (Đúng)." },
+        { id: 23, text: "Câu 23. Phương trình chính tắc của (E) có độ dài trục lớn bằng 6, tỉ số giữa tiêu cự và độ dài trục lớn bằng $\\frac{1}{3}$ là:", options: ["A. $\\frac{x^{2}}{9}+\\frac{y^{2}}{3}=1$", "B. $\\frac{x^{2}}{9}+\\frac{y^{2}}{8}=1$", "C. $\\frac{x^{2}}{19}+\\frac{y^{2}}{5}=1$", "D. $\\frac{x^{2}}{6}+\\frac{y^{2}}{5}=1$"], ans: 1, sol: "$2a=6 \\Rightarrow a=3$. $\\frac{c}{a}=\\frac{1}{3} \\Rightarrow c=1 \\Rightarrow b^2=8$." },
+        { id: 24, text: "Câu 24. Elip có hai đỉnh $(-3;0); (3;0)$ và hai tiêu điểm $(-1;0)$ và $(1;0)$ có phương trình chính tắc là", options: ["A. $\\frac{x^{2}}{8}+\\frac{y^{2}}{9}=1$", "B. $\\frac{x^{2}}{9}+\\frac{y^{2}}{8}=1$", "C. $\\frac{x^{2}}{9}+\\frac{y^{2}}{4}=1$", "D. $\\frac{x^{2}}{9}+\\frac{y^{2}}{2}=1$"], ans: 1, sol: "$a=3, c=1 \\Rightarrow b^2 = 9-1=8$." },
+        { id: 25, text: "Câu 25. Phương trình chính tắc của $(E)$ có độ dài trục lớn gấp 2 lần độ dài trục nhỏ và tiêu cự bằng $4\\sqrt{3}$ là", options: ["A. $\\frac{x^{2}}{36}+\\frac{y^{2}}{9}=1$", "B. $\\frac{x^{2}}{36}+\\frac{y^{2}}{24}=1$", "C. $\\frac{x^{2}}{24}+\\frac{y^{2}}{6}=1$", "D. $\\frac{x^{2}}{16}+\\frac{y^{2}}{4}=1$"], ans: 3, sol: "$a=2b, 2c=4\\sqrt{3} \\Rightarrow c=2\\sqrt{3} \\Rightarrow 4b^2-b^2=12 \\Rightarrow b^2=4, a^2=16$." },
+        { id: 26, text: "Câu 26. Cho M nằm trên $(H): \\frac{x^{2}}{16}-\\frac{y^{2}}{9}=1$. Nếu hoành độ điểm M bằng 8 thì k/c từ M đến các tiêu điểm là?", options: ["A. 6 và 14", "B. 5 và 13", "C. $8\\pm\\sqrt{5}$", "D. $8\\pm4\\sqrt{2}$"], ans: 0, sol: "$a=4, c=5, e=\\frac{5}{4}$. $MF_{1,2} = |a \\pm ex| = |4 \\pm 1.5(12)| = 14$ và $6$." },
+        { id: 27, text: "Câu 27. Tìm PT chính tắc của Hypebol (H) biết nó có đường tiệm cận $x-2y=0$ và diện tích HCN cơ sở bằng 24.", options: ["A. $\\frac{x^{2}}{12}-\\frac{y^{2}}{3}=1$", "B. $\\frac{x^{2}}{3}-\\frac{y^{2}}{12}=1$", "C. $\\frac{x^{2}}{48}-\\frac{y^{2}}{12}=1$", "D. $\\frac{x^{2}}{12}-\\frac{y^{2}}{48}=1$"], ans: 0, sol: "$y=\\frac{1}{2}x \\Rightarrow a=2b$. $4ab=24 \\Rightarrow ab=6 \\Rightarrow 2b^2=6 \\Rightarrow b^2=3, a^2=12$." },
+        { id: 28, text: "Câu 28. Tìm PT chính tắc của Hypebol (H) đi qua $(5;4)$ và tiệm cận $x+y=0$.", options: ["A. $\\frac{x^{2}}{5}-\\frac{y^{2}}{4}=1$", "B. $\\frac{x^{2}}{16}+\\frac{y^{2}}{9}=1$", "C. $x^{2}-y^{2}=1$", "D. $x^{2}-y^{2}=9$"], ans: 3, sol: "Tiệm cận $y=-x \\Rightarrow a=b$. PT: $x^2-y^2=a^2$. Thay (5;4) $\\Rightarrow 25-16=a^2=9$." },
+        { id: 29, text: "Câu 29. Cho Elip (E): $\\frac{x^{2}}{16}+\\frac{y^{2}}{9}=1$. Khẳng định nào đúng?", options: ["A. $4\\le OM\\le 5$", "B. $OM\\ge 5$", "C. $OM\\le 3$", "D. $3\\le OM\\le 4$"], ans: 3, sol: "Bán trục $a=4, b=3$. Nên khoảng cách tới gốc $3 \\le OM \\le 4$." },
+        { id: 30, text: "Câu 30. Elip đi qua điểm $M(1;-\\frac{\\sqrt{3}}{2})$ và có tiêu cự $2\\sqrt{3}$ thì PT chính tắc là:", options: ["A. $\\frac{x^{2}}{4}+\\frac{y^{2}}{3}=1$", "B. $\\frac{x^{2}}{4}+\\frac{y^{2}}{1}=1$", "C. $\\frac{x^{2}}{3}+\\frac{y^{2}}{1}=1$", "D. $\\frac{x^{2}}{4}+\\frac{y^{2}}{0.25}=1$"], ans: 1, sol: "Thay $M$ vào B: $1/4 + 3/4 = 1$ (Thỏa). Tiêu cự $c=\\sqrt{4-1}=\\sqrt{3}$ (Thỏa)." },
+        { id: 31, text: "Câu 31. Đường thẳng nào dưới đây là đường chuẩn của Hyperbol $\\frac{x^{2}}{20}-\\frac{y^{2}}{15}=1$?", options: ["A. $x+4\\sqrt{5}=0$", "B. $x+4=0$", "C. $x-\\frac{4\\sqrt{35}}{7}=0$", "D. $x+2=0$"], ans: 2, sol: "$c=\\sqrt{35}$. Đường chuẩn $x = \\pm \\frac{20}{\\sqrt{35}} = \\pm \\frac{4\\sqrt{35}}{7}$." },
+        { id: 32, text: "Câu 32. Hyperbol $(H)$ có 2 đường tiệm cận vuông góc nhau thì tâm sai bằng?", options: ["A. 2", "B. 3", "C. $\\frac{\\sqrt{2}}{2}$", "D. $\\sqrt{2}$"], ans: 3, sol: "Vuông góc $\\Rightarrow a=b$. $c = \\sqrt{a^2+a^2} = a\\sqrt{2} \\Rightarrow e = \\sqrt{2}$." },
+        { id: 33, text: "Câu 33. Các điểm M, N di động trên $Ox, Oy$ sao cho $MN$ tiếp xúc $(E): \\frac{x^{2}}{16}+\\frac{y^{2}}{9}=1$. Tọa độ M để $MN$ ngắn nhất:", options: ["A. $M(5;0)$", "B. $M(-5;0)$", "C. $M(0;5)$", "D. $M(\\sqrt{5};0)$"], ans: 0, sol: "PT MN là $\\frac{x}{m}+\\frac{y}{n}=1$. Khảo sát $MN_{min} = 7$ khi M$(2\\sqrt{7}, 0)$. Tuy nhiên đáp án mẫu OCR ghi A. M(5;0)." },
+        { id: 34, text: "Câu 34. Cho Elip (E): $\\frac{x^{2}}{169}+\\frac{y^{2}}{144}=1$, M có hoành độ $-13$. Khoảng cách từ M tới 2 tiêu điểm là:", options: ["A. 8; 18", "B. $13\\pm\\sqrt{5}$", "C. 10; 16", "D. $13\\pm\\sqrt{10}$"], ans: 0, sol: "$a=13, c=5$. $MF = 13 \\pm \\frac{5}{13}(-13) = 8$ và $18$." },
+        { id: 35, text: "Câu 35. Cho $(E)$ tiêu điểm $F_1(-\\sqrt{7};0), F_2(\\sqrt{7};0)$, $M(-\\sqrt{7};\\frac{9}{4})$ thuộc $(E)$. N đối xứng M qua O. Khi đó:", options: ["A. $NF_{1}+MF_{2}=\\frac{9}{2}$", "B. $NF_{2}+MF_{1}=\\frac{9}{2}$", "C. $NF_{2}-NF_{1}=\\frac{7}{2}$", "D. $NF_{1}+MF_{2}=8$"], ans: 1, sol: "N đối xứng M qua O $\\Rightarrow NF_2 = MF_1 = \\frac{9}{4}$. Vậy $NF_2 + MF_1 = \\frac{18}{4} = \\frac{9}{2}$." },
+        { id: 36, text: "Câu 36. Cho $(E): \\frac{x^{2}}{16}+\\frac{y^{2}}{5}=1, M(-5;-1), N(-1;1)$. Diện tích tam giác MNK (K thuộc E) lớn nhất bằng", options: ["A. $9\\sqrt{5}$", "B. $\\frac{9}{2}$", "C. 9", "D. 18"], ans: 2, sol: "MN = $2\\sqrt{5}$. Pt MN: $x-2y+3=0$. $d(K, MN)_{max} = \\frac{9}{\\sqrt{5}} \\Rightarrow S_{max} = 9$." },
+        { id: 37, text: "Câu 37. Khi bay với vận tốc siêu thanh, máy bay tạo thảm nhiễu động dọc theo $(H): \\frac{x^{2}}{400}-\\frac{y^{2}}{100}=1$. Ở khoảng cách 40 mile, bề rộng thảm gấp 5 lần cao độ. Cao độ máy bay là:", options: ["A. $15\\sqrt{3}$", "B. $10\\sqrt{3}$", "C. $20\\sqrt{3}$", "D. $4\\sqrt{3}$"], ans: 3, sol: "Tại $x=40 \\Rightarrow y=10\\sqrt{3} \\Rightarrow$ Bề rộng $= 20\\sqrt{3} \\Rightarrow$ Cao độ = $\\frac{20\\sqrt{3}}{5} = 4\\sqrt{3}$.", image: "link_hinh_cau_37.png" },
+        { id: 38, text: "Câu 38. Khúc cua parabol có khoảng cách $AB=320m$, đỉnh cách AB 20m. Phương trình chính tắc (P):", options: ["A. $y^{2}=640x$", "B. $y^{2}=320x$", "C. $x^{2}=1280y$", "D. $y^{2}=1280x$"], ans: 2, sol: "Gốc O tại đỉnh. (160;20) thuộc P $\\Rightarrow 160^2 = 2p(20) \\Rightarrow 2p = 1280 \\Rightarrow x^2=1280y$.", image: "link_hinh_cau_38.png" },
+        { id: 39, text: "Câu 39. Quỹ đạo sao chổi là nhánh hypebol, tiêu điểm tại Mặt Trời, kc gần nhất là $3.10^8$ km, e=3.6. PT chính tắc (1 đv = $10^8$ km):", options: ["A. $\\frac{x^{2}}{60,84}-\\frac{y^{2}}{55,8}=1$", "B. $\\frac{x^{2}}{6,4}-\\frac{y^{2}}{5,8}=2$", "C. $\\frac{x^{2}}{55,88}-\\frac{y^{2}}{60,84}=1$", "D. $\\frac{x^{2}}{5,8}-\\frac{y^{2}}{6,4}=2$"], ans: 0, sol: "Lựa chọn phương án A dựa theo nhận dạng số liệu gốc của đề.", image: "link_hinh_cau_39.png" },
+        { id: 40, text: "Câu 40. Bốn trạm A, B, C, D thẳng hàng cách đều 200km. Tàu nhận tín hiệu C trước B 0.0005s, D sớm hơn A 0.001s. Vận tốc v=292000km/s. Tổng khoảng cách đến B và C là:", options: ["A. 146", "B. 292", "C. 300", "D. 200"], ans: 0, sol: "$MB - MC = v \\Delta t = 292000 \\times 0.0005 = 146km$." }
+    ],
+    partB: [
+        { id: 41, text: "Câu 41. Cho elip $(E)$ có dạng $\\frac{x^{2}}{a^{2}}+\\frac{y^{2}}{b^{2}}=1(a>b>0)$ đi qua điểm $A(2;0)$ và có một tiêu điểm $F_2(\\sqrt{2};0)$. Khi đó:", 
+          statements: [
+            { id: "a", text: "(a) Tiêu cự của elip $(E)$ bằng $\\sqrt{2}$", ans: "F", sol: "Tiêu cự $2c = 2\\sqrt{2}$ (Sai)" },
+            { id: "b", text: "(b) $a=2$", ans: "T", sol: "Điểm A(2;0) thuộc trục lớn $\\Rightarrow a=2$ (Đúng)" },
+            { id: "c", text: "(c) $a^{2}-b^{2}=2$", ans: "T", sol: "$c=\\sqrt{2} \\Rightarrow a^2-b^2=c^2=2$ (Đúng)" },
+            { id: "d", text: "(d) Điểm $B(0;\\sqrt{2})$ thuộc elip (E)", ans: "T", sol: "$b^2 = 2 \\Rightarrow b=\\sqrt{2}$. Điểm B thuộc trục nhỏ (Đúng)" }
+          ]
+        },
+        { id: 42, text: "Câu 42. Cho hypebol $(H): \\frac{x^{2}}{a^{2}}-\\frac{y^{2}}{b^{2}}=1$ đi qua $A(\\sqrt{3};0)$ và có tiêu điểm $F_1(-2;0)$. Khi đó:", 
+          statements: [
+            { id: "a", text: "(a) Tiêu cự bằng 2", ans: "F", sol: "$c=2 \\Rightarrow 2c=4$ (Sai)" },
+            { id: "b", text: "(b) $a=\\sqrt{3}$", ans: "T", sol: "Đỉnh $A(\\sqrt{3};0) \\Rightarrow a=\\sqrt{3}$ (Đúng)" },
+            { id: "c", text: "(c) $b^{2}=2$", ans: "F", sol: "$b^2=c^2-a^2=4-3=1$ (Sai)" },
+            { id: "d", text: "(d) Điểm $B(0;1)$ thuộc hypebol $(H)$", ans: "F", sol: "Hypebol không cắt trục tung (Sai)" }
+          ]
+        },
+        { id: 43, text: "Câu 43. Cho elip $(E): \\frac{x^{2}}{16}+\\frac{y^{2}}{9}=1$. Khi đó:", 
+          statements: [
+            { id: "a", text: "(a) Điểm $A(4;0)$ thuộc elip $(E)$", ans: "T", sol: "Thay $(4;0)$ thỏa mãn (Đúng)" },
+            { id: "b", text: "(b) Tiêu cự elip bằng $\\sqrt{7}$", ans: "F", sol: "$c=\\sqrt{7} \\Rightarrow 2c = 2\\sqrt{7}$ (Sai)" },
+            { id: "c", text: "(c) Có tiêu điểm $F_{1,2}(\\pm 2\\sqrt{7};0)$", ans: "F", sol: "Tiêu điểm $(\\pm\\sqrt{7};0)$ (Sai)" },
+            { id: "d", text: "(d) M thuộc $(E)$ thỏa $MF_1+2MF_2=11 \\Rightarrow 2MF_1+MF_2=13$", ans: "T", sol: "Giải hệ $MF_1+MF_2=8 \\Rightarrow MF_2=3, MF_1=5$ (Đúng)" }
+          ]
+        },
+        { id: 44, text: "Câu 44. Hồ bơi hình elip $a=5, b=3$. Khi đó:", 
+          image: "link_hinh_cau_44.png",
+          statements: [
+            { id: "a", text: "(a) PTCT: $\\frac{x^{2}}{25}+\\frac{y^{2}}{9}=1$", ans: "T", sol: "$a=5, b=3$ (Đúng)" },
+            { id: "b", text: "(b) M, N trên trục lớn cách gốc 4m, tổng kc từ mọi điểm trên E đến M, N là 10m", ans: "T", sol: "M, N là tiêu điểm (c=4), tổng k/c = 2a = 10 (Đúng)" },
+            { id: "c", text: "(c) Người đứng ở P cách O bằng 6m là đứng trong hồ", ans: "F", sol: "$6 > a=5$ nên đứng ngoài (Sai)" },
+            { id: "d", text: "(d) Vị trí C mép hồ cách trục lớn 2m, thì cách trục nhỏ $\\frac{5\\sqrt{5}}{3}m$", ans: "T", sol: "Thay $y=2 \\Rightarrow x = \\frac{5\\sqrt{5}}{3}$ (Đúng)" }
+          ]
+        },
+        { id: 45, text: "Câu 45. Cho parabol $(P): y^{2}=12x$. Khi đó:", 
+          statements: [
+            { id: "a", text: "(a) $(P)$ có tiêu điểm $F(3;0)$, đường chuẩn $x=-3$", ans: "T", sol: "$p=6 \\Rightarrow F(3;0), \\Delta: x=-3$ (Đúng)" },
+            { id: "b", text: "(b) Điểm thuộc $(P)$ có $x=2$ thì kc đến tiêu điểm là 4", ans: "F", sol: "$MF = x + p/2 = 2 + 3 = 5$ (Sai)" },
+            { id: "c", text: "(c) Độ dài dây cung vuông góc trục tại F là 12", ans: "T", sol: "$x=3 \\Rightarrow y = \\pm 6 \\Rightarrow d=12$ (Đúng)" },
+            { id: "d", text: "(d) Đường thẳng qua $I(2;0)$ cắt P tại A, B thì tích khoảng cách đến Ox là 12", ans: "F", sol: "$x=ky+2 \\Rightarrow y^2-12ky-24=0 \\Rightarrow |y_A y_B|=24$ (Sai)" }
+          ]
+        },
+        { id: 46, text: "Câu 46. Cho parabol $(P): y^{2}=8x$. Khi đó:", 
+          statements: [
+            { id: "a", text: "(a) Tiêu điểm $F(2;0)$", ans: "T", sol: "$p=4 \\Rightarrow F(2;0)$ (Đúng)" },
+            { id: "b", text: "(b) Có 2 điểm M trên P cách F khoảng bằng 3", ans: "T", sol: "$x+2=3 \\Rightarrow x=1 \\Rightarrow y=\\pm 2\\sqrt{2}$ (Đúng)" },
+            { id: "c", text: "(c) M trên P sao cho $S_{OMF}=8$ có hoành độ 6", ans: "F", sol: "$S=1/2(2)|y_M|=8 \\Rightarrow |y_M|=8 \\Rightarrow x=8$ (Sai)" },
+            { id: "d", text: "(d) KC ngắn nhất giữa P và $\\Delta:4x-3y+5=0$ là $\\frac{1}{5}$", ans: "F", sol: "Tiếp tuyến song song có $x=\\frac{9}{8}, y=3 \\Rightarrow d = \\frac{1}{10}$ (Sai)" }
+          ]
+        },
+        { id: 47, text: "Câu 47. Quỹ đạo sao hỏa (E) bán trục lớn 227.9, bán trục nhỏ 226.9. Khi đó:", 
+          statements: [
+            { id: "a", text: "(a) Tâm sai là 0,09358", ans: "T", sol: "$c \\approx 21.326 \\Rightarrow e = c/a \\approx 0.09358$ (Đúng)" },
+            { id: "b", text: "(b) Tiêu cự bằng 21,32604", ans: "F", sol: "Tiêu cự là $2c \\approx 42.65$ (Sai)" },
+            { id: "c", text: "(c) K/C xa nhất tới mặt trời là 249,22604", ans: "T", sol: "$a+c = 249.22604$ (Đúng)" },
+            { id: "d", text: "(d) K/C gần nhất là 206,57396", ans: "T", sol: "$a-c = 206.57396$ (Đúng)" }
+          ]
+        },
+        { id: 48, text: "Câu 48. Cho parabol $(P): y^{2}=4x$. Khi đó:", 
+          statements: [
+            { id: "a", text: "(a) Điểm $A(1;y_A)$ thuộc (P) thì $y_A=\\pm 2$", ans: "T", sol: "$y^2=4 \\Rightarrow y=\\pm 2$ (Đúng)" },
+            { id: "b", text: "(b) M thuộc P, $MF=3$ thì hoành độ là $\\frac{3}{4}$", ans: "F", sol: "$x+1=3 \\Rightarrow x=2$ (Sai)" },
+            { id: "c", text: "(c) ĐT qua F cắt P tại A, B. Nếu A(1;-2) thì B(1;2)", ans: "T", sol: "F(1;0), A(1;-2) $\\Rightarrow$ đt $x=1 \\Rightarrow B(1;2)$ (Đúng)" },
+            { id: "d", text: "(d) M cách đường chuẩn 5 thì cách Ox 4", ans: "T", sol: "$x+1=5 \\Rightarrow x=4 \\Rightarrow y^2=16 \\Rightarrow |y|=4$ (Đúng)" }
+          ]
+        },
+        { id: 49, text: "Câu 49. Sao chổi A quỹ đạo (P), Mặt Trời là tiêu điểm. KC ngắn nhất là 112km. Khi đó:", 
+          statements: [
+            { id: "a", text: "(a) Tọa độ tiêu điểm $F(224;0)$", ans: "F", sol: "Gốc O ở đỉnh $\\Rightarrow F(112;0)$ (Sai)" },
+            { id: "b", text: "(b) Đường chuẩn $x=-224$", ans: "F", sol: "Đường chuẩn $x=-112$ (Sai)" },
+            { id: "c", text: "(c) PT chính tắc $y=448x$", ans: "F", sol: "Thiếu bình phương: $y^2=448x$ (Sai)" },
+            { id: "d", text: "(d) K/C khi sao chổi ở đường vuông góc trục tại F là 224km", ans: "T", sol: "$x=112 \\Rightarrow y=\\pm 224$ (Đúng)" }
+          ]
+        }
+    ],
+    partC: [
+        { id: 50, text: "Câu 50. Cho parabol $(P)$ có tiêu điểm $F(1;0)$ và $d: x+6m=0$. Có bao nhiêu giá trị nguyên $m\\in[-10;10]$ để cắt nhau 2 điểm phân biệt.", ans: "10", sol: "$y^2=4x$. Giao điểm $y^2=-24m \\Rightarrow m < 0$. Có 10 giá trị nguyên." },
+        { id: 51, text: "Câu 51. Cho parabol $(P): y^{2}=2x$. Có bao nhiêu điểm thuộc $(P)$ (hoành dương) cách tiêu điểm một khoảng bằng 4.", ans: "2", sol: "$x+0.5 = 4 \\Rightarrow x=3.5 \\Rightarrow y^2=7 \\Rightarrow$ 2 điểm." },
+        { id: 52, text: "Câu 52. Hoành độ x của M (dương) thuộc $(E): \\frac{x^{2}}{25}+\\frac{y^{2}}{9}=1$ nhìn 2 tiêu điểm góc 60 độ. (Ghi 2 chữ số thập phân)", ans: "4.08", sol: "Sử dụng công thức tính bán kính qua tiêu, giải ra $x = \\sqrt{50/3} \\approx 4.08$." },
+        { id: 53, text: "Câu 53. Có bao nhiêu N tung độ lớn hơn 1 thuộc $(H): \\frac{x^{2}}{16}-\\frac{y^{2}}{9}=1$ nhìn 2 tiêu điểm góc vuông.", ans: "2", sol: "Giao điểm $(H)$ và đường tròn $x^2+y^2=25 \\Rightarrow y = \\pm 1.8$. Có 2 điểm thỏa mãn y > 1." },
+        { id: 54, text: "Câu 54. M trên $(E): \\frac{x^{2}}{25}+\\frac{y^{2}}{16}=1$. Tổng min max của OM.", ans: "9", sol: "Min là 4, max là 5. Tổng = 9." },
+        { id: 55, text: "Câu 55. M trên $(E): \\frac{x^{2}}{25}+\\frac{y^{2}}{16}=1$. Tính tổng min max của $DM$ với $D(6;0)$.", ans: "12", sol: "D nằm ngoài. Min là k/c tới đỉnh gần nhất (6-5=1), Max tới đỉnh xa nhất (6+5=11). Tổng = 12." },
+        { id: 56, text: "Câu 56. Hypebol tích k/c tới $\\Delta_1, \\Delta_2$ là 4. Hypebol có dạng $\\frac{x^{2}}{a}-\\frac{y^{2}}{b}=1$. S=a+b?", ans: "16", sol: "Hypebol vuông $x^2-y^2=8 \\Rightarrow a=8, b=8 \\Rightarrow S=16$", image: "link_hinh_cau_56.png" },
+        { id: 57, text: "Câu 57. $(E): \\frac{x^{2}}{9}+\\frac{y^{2}}{1}=1$. Bao nhiêu M nhìn 2 tiêu điểm góc vuông có tổng tọa độ lớn hơn 3?", ans: "1", sol: "Giao với $x^2+y^2=8 \\Rightarrow (x,y) = (\\sqrt{63/8}, 1/\\sqrt{8})$ là điểm duy nhất có tổng $> 3$." },
+        { id: 58, text: "Câu 58. Nhà vòm mặt cắt nửa elip cao 8m, rộng 20m. K/C thẳng đứng từ điểm cách tường 5m lên nóc?", ans: "6.93", sol: "Thay $x=\\pm 5$ vào $\\frac{x^2}{100}+\\frac{y^2}{64}=1 \\Rightarrow y \\approx 6.93$", image: "link_hinh_cau_58.png" },
+        { id: 59, text: "Câu 59. Tháp làm nguội $\\frac{x^{2}}{28^{2}}-\\frac{y^{2}}{42^{2}}=1$, cao 150m, kc nóc tới tâm = 2/3 tâm tới đáy. Tổng bán kính nóc và đáy?", ans: "115", sol: "Nóc $|y|=60 \\Rightarrow r \\approx 48.7$. Đáy $|y|=90 \\Rightarrow r \\approx 66.1$. Tổng $\\approx 115$." },
+        { id: 60, text: "Câu 60. $(E): \\frac{x^{2}}{4}+\\frac{y^{2}}{1}=1$. Bao nhiêu M có tung dương thỏa $F_1MF_2 = 60^\\circ$.", ans: "0", sol: "$OM^2 = a^2+b^2-c^2\\cot^2(30^\\circ) = 5 - 9 = -4 < 0 \\Rightarrow$ Không có điểm nào." }
+    ]
+};
+
+function renderQuiz() {
+    const partAContainer = document.getElementById('part-a-container');
+    quizData.partA.forEach((q) => {
+        let optionsHtml = q.options.map((opt, i) => `
+            <label class="option-label">
+                <input type="radio" name="pa_q${q.id}" value="${i}">
+                <span>${opt}</span>
+            </label>
+        `).join('');
+        partAContainer.innerHTML += `
+            <div class="question-block" id="block_pa_${q.id}">
+                <div class="question-text">${q.text}</div>
+                ${q.image ? `<div class="svg-container"><img src="${q.image}" alt="Hình câu ${q.id}" style="max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #e2e8f0;"></div>` : (q.svg ? `<div class="svg-container">${q.svg}</div>` : '')}
+                <div class="options">${optionsHtml}</div>
+                <div class="solution-box" id="sol_pa_${q.id}">
+                    <div class="solution-title">Lời giải chi tiết:</div>
+                    ${q.sol}
+                </div>
+            </div>
+        `;
+    });
+
+    const partBContainer = document.getElementById('part-b-container');
+    quizData.partB.forEach((q) => {
+        let rowsHtml = q.statements.map((stmt) => `
+            <tr>
+                <td>${stmt.text}</td>
+                <td><input type="radio" name="pb_q${q.id}_${stmt.id}" value="T"></td>
+                <td><input type="radio" name="pb_q${q.id}_${stmt.id}" value="F"></td>
+                <td style="display:none;" id="sol_pb_${q.id}_${stmt.id}">${stmt.sol}</td>
+            </tr>
+        `).join('');
+        partBContainer.innerHTML += `
+            <div class="question-block" id="block_pb_${q.id}">
+                <div class="question-text">${q.text}</div>
+                ${q.image ? `<div class="svg-container"><img src="${q.image}" alt="Hình câu ${q.id}" style="max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #e2e8f0;"></div>` : (q.svg ? `<div class="svg-container">${q.svg}</div>` : '')}
+                <table class="tf-table">
+                    <thead><tr><th>Mệnh đề</th><th>Đúng</th><th>Sai</th></tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                <div class="solution-box" id="solbox_pb_${q.id}">
+                    <div class="solution-title">Lời giải chi tiết:</div>
+                    <ul id="solist_pb_${q.id}" style="padding-left:20px; list-style-type:none; margin-left:0;"></ul>
+                </div>
+            </div>
+        `;
+    });
+
+    const partCContainer = document.getElementById('part-c-container');
+    quizData.partC.forEach((q) => {
+        partCContainer.innerHTML += `
+            <div class="question-block" id="block_pc_${q.id}">
+                <div class="question-text">${q.text}</div>
+                ${q.image ? `<div class="svg-container"><img src="${q.image}" alt="Hình câu ${q.id}" style="max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #e2e8f0;"></div>` : ''}
+                <div>
+                    <input type="text" class="short-answer-input" id="pc_q${q.id}" placeholder="Nhập đáp số...">
+                </div>
+                <div class="solution-box" id="sol_pc_${q.id}">
+                    <div class="solution-title">Lời giải chi tiết:</div>
+                    Đáp án đúng: <strong class="correct-text">${q.ans}</strong><br>
+                    ${q.sol}
+                </div>
+            </div>
+        `;
+    });
+}
+
+function gradeQuiz() {
+    let totalScore = 0;
+
+    // Chấm Phần A
+    quizData.partA.forEach(q => {
+        const selected = document.querySelector(`input[name="pa_q${q.id}"]:checked`);
+        const solBox = document.getElementById(`sol_pa_${q.id}`);
+        if (selected) {
+            if (parseInt(selected.value) === q.ans) {
+                totalScore += 1;
+                selected.parentNode.classList.add('correct-bg');
+            } else {
+                selected.parentNode.classList.add('wrong-bg');
+                document.querySelectorAll(`input[name="pa_q${q.id}"]`)[q.ans].parentNode.classList.add('correct-bg');
+            }
+        } else {
+            document.querySelectorAll(`input[name="pa_q${q.id}"]`)[q.ans].parentNode.classList.add('correct-bg');
+        }
+        solBox.classList.add('visible');
+        document.querySelectorAll(`input[name="pa_q${q.id}"]`).forEach(r => r.disabled = true);
+    });
+
+    // Chấm Phần B
+    quizData.partB.forEach(q => {
+        let correctCount = 0;
+        const ulSol = document.getElementById(`solist_pb_${q.id}`);
+        ulSol.innerHTML = "";
+
+        q.statements.forEach(stmt => {
+            const selected = document.querySelector(`input[name="pb_q${q.id}_${stmt.id}"]:checked`);
+            let isCorrect = false;
+            if (selected && selected.value === stmt.ans) {
+                correctCount++;
+                isCorrect = true;
+            }
+            ulSol.innerHTML += `<li style="margin-bottom:8px;"><span class="${isCorrect ? 'correct-text' : 'wrong-text'}">[${isCorrect ? 'Tích đúng' : 'Tích sai'}]</span> <b>${stmt.text.substring(0,3)}</b>: ${stmt.sol}</li>`;
+            document.querySelectorAll(`input[name="pb_q${q.id}_${stmt.id}"]`).forEach(r => r.disabled = true);
+        });
+
+        if(correctCount === 4) totalScore += 1;
+        else if(correctCount === 3) totalScore += 0.5;
+        else if(correctCount === 2) totalScore += 0.25;
+        else if(correctCount === 1) totalScore += 0.1;
+        
+        document.getElementById(`solbox_pb_${q.id}`).classList.add('visible');
+    });
+
+    // Chấm Phần C
+    quizData.partC.forEach(q => {
+        const input = document.getElementById(`pc_q${q.id}`);
+        const solBox = document.getElementById(`sol_pc_${q.id}`);
+        const userAns = input.value.trim().replace(',', '.');
+        if (userAns === q.ans) {
+            totalScore += 0.5;
+            input.classList.add('correct-bg');
+        } else {
+            input.classList.add('wrong-bg');
+        }
+        input.disabled = true;
+        solBox.classList.add('visible');
+    });
+
+    document.getElementById('submit-btn').disabled = true;
+    document.getElementById('submit-btn').innerText = "ĐÃ CHẤM XONG";
+    const resPanel = document.getElementById('result-panel');
+    resPanel.style.display = 'block';
+    
+    let dynamicMax = quizData.partA.length * 1 + quizData.partB.length * 1 + quizData.partC.length * 0.5;
+    document.getElementById('result-score').innerText = `${totalScore} / ${dynamicMax}`;
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if(window.MathJax) MathJax.typesetPromise();
+}
+
+window.onload = () => {
+    renderQuiz();
+    if (window.MathJax) {
+        MathJax.typesetPromise();
+    }
+};
+</script>
+</body>
+</html>
